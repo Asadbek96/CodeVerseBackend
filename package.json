@@ -1,0 +1,49 @@
+{
+  "name": "final-project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon ./index.js",
+    "client": "cd client && npm run dev",
+    "server": "nodemon index.js"
+  },
+  "proxy": {
+    "/api": {
+      "target": "http://localhost:3000",
+      "changeOrigin": true
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@prisma/client": "^6.13.0",
+    "ai": "^5.0.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.3.0",
+    "nodemon": "^3.1.10",
+    "open": "^10.2.0",
+    "openai": "^5.11.0",
+    "pg": "^8.16.3",
+    "prisma": "^6.13.0",
+    "socket.io": "^4.7.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Asadbek96/Final-Project-Backend-50-.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Asadbek96/Final-Project-Backend-50-/issues"
+  },
+  "homepage": "https://github.com/Asadbek96/Final-Project-Backend-50-#readme"
+}
