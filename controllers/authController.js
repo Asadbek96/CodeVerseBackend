@@ -1,6 +1,7 @@
-const db = require('../config/db') // твоя настройка БД
+const db = require('../config/db')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
+const authMiddleware = require('../middlewares/authMiddleware') // сюда
 
 const saltRounds = 10
 const JWT_SECRET = process.env.JWT_SECRET || 'K82jfls8@Lm!23Zpo9Wq#b!2rW3xZ1V'
@@ -14,7 +15,6 @@ exports.registerUser = async (req, res) => {
   }
 
   try {
-    // Проверяем, есть ли пользователь
     const result = await db.query('SELECT * FROM users WHERE email = $1', [
       email,
     ])
@@ -23,10 +23,8 @@ exports.registerUser = async (req, res) => {
       return res.status(409).json({ message: 'Пользователь уже существует' })
     }
 
-    // Хешируем пароль
     const hashedPassword = await bcrypt.hash(password, saltRounds)
 
-    // Вставляем нового пользователя
     await db.query(
       'INSERT INTO users (username, email, password) VALUES ($1, $2, $3)',
       [name, email, hashedPassword]
@@ -48,7 +46,6 @@ exports.loginUser = async (req, res) => {
   }
 
   try {
-    // Находим пользователя
     const result = await db.query('SELECT * FROM users WHERE email = $1', [
       email,
     ])
@@ -58,26 +55,49 @@ exports.loginUser = async (req, res) => {
       return res.status(401).json({ message: 'Неверный email или пароль' })
     }
 
-    // Проверяем пароль
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
     if (!isPasswordValid) {
       return res.status(401).json({ message: 'Неверный email или пароль' })
     }
 
-    // Генерируем токен
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, {
       expiresIn: '30d',
     })
 
-    // 💥 Вот тут! Возвращаем ИМЯ и токен
     res.status(200).json({
       message: 'Вход выполнен успешно',
-      name: user.username, // <<< Вот, не забудь, у тебя колонка называется `username`
+      id: user.id,
+      name: user.username,
       token: token,
     })
   } catch (error) {
     console.error('Ошибка при входе:', error)
     res.status(500).json({ message: 'Внутренняя ошибка сервера' })
   }
+}
+
+// 📌 ПРОФИЛЬ (с authMiddleware прямо тут)
+exports.getProfile = (req, res) => {
+  authMiddleware(req, res, async () => {
+    try {
+      const userId = req.user.id
+      const result = await db.query(
+        'SELECT id, username, email FROM users WHERE id = $1',
+        [userId]
+      )
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({ message: 'Пользователь не найден' })
+      }
+
+      res.status(200).json({
+        message: 'Профиль загружен',
+        user: result.rows[0],
+      })
+    } catch (error) {
+      console.error('Ошибка при загрузке профиля:', error)
+      res.status(500).json({ message: 'Ошибка сервера' })
+    }
+  })
 }

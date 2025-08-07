@@ -1,23 +1,25 @@
 const express = require('express')
 const router = express.Router()
-const tasksController = require('../controllers/tasksController')
+const taskController = require('../controllers/tasksController')
 
-// Получить все задачи
-router.get('/', tasksController.getAllTasks)
+// GET /tasks — получить все задачи
+router.get('/', taskController.getAllTasks)
 
-// Получить задачу по ID
-router.get('/:id', tasksController.getTaskById)
+// GET /tasks/:id — получить задачу по ID
+router.get('/:id', taskController.getTaskById)
 
-// Создать новую задачу
-router.post('/', tasksController.createTask)
+// POST /tasks — создать новую задачу
+router.post('/', taskController.createTask)
 
-// Обновить задачу
-router.put('/:id', tasksController.updateTask)
+// PUT /tasks/:id — обновить задачу по ID
+router.put('/:id', taskController.updateTask)
 
-// Удалить задачу
-router.delete('/:id', tasksController.deleteTask)
+// DELETE /tasks/:id — удалить задачу по ID
+router.delete('/:id', taskController.deleteTask)
 
-router.post('/:id/check', tasksController.checkTaskCode)
+// POST /tasks/check — проверить код задачи с помощью Gemini
+router.post('/check', taskController.checkTaskCode)
+
 
 
 module.exports = router
